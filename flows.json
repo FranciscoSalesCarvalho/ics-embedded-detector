@@ -1,0 +1,399 @@
+[
+    {
+        "id": "ed9597965cf6460d",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "d65d61e50df18f95",
+        "type": "tcp in",
+        "z": "ed9597965cf6460d",
+        "name": "",
+        "server": "client",
+        "host": "host.docker.internal",
+        "port": "8888",
+        "datamode": "stream",
+        "datatype": "utf8",
+        "newline": "\\n",
+        "topic": "",
+        "trim": false,
+        "base64": false,
+        "tls": "",
+        "x": 340,
+        "y": 560,
+        "wires": [
+            [
+                "dc47ec8befc3e8ed",
+                "85317eb5dc868fa4"
+            ]
+        ]
+    },
+    {
+        "id": "dc47ec8befc3e8ed",
+        "type": "function",
+        "z": "ed9597965cf6460d",
+        "name": "parse STM32",
+        "func": "const line = msg.payload.trim();\nif (!line) return null;\n\nconst parts = {};\nline.split(\" \").forEach(p => {\n    const idx = p.indexOf(\"=\");\n    if (idx > 0) {\n        const k = p.substring(0, idx).trim();\n        const v = p.substring(idx + 1).trim();\n        parts[k] = parseFloat(v);\n    }\n});\n\nif (isNaN(parts[\"h_real\"])) return null;\n\nconst atkVal = parts[\"atk\"] || 0;\nconst atkText = atkVal >= 1\n    ? \"⚠ ATAQUE DETECTADO\"\n    : \"✔ Sistema normal\";\n\nreturn [\n    { payload: parts[\"h_real\"] || 0, topic: \"nivel\" },\n    { payload: parts[\"u\"] || 0, topic: \"controle\" },\n    { payload: atkText, topic: \"ataque\" },\n    { payload: parts[\"res\"] || 0, topic: \"residuo\" },\n    { payload: parts[\"temp\"]   || 0,  topic: \"temperatura\"  }\n];",
+        "outputs": 5,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 560,
+        "wires": [
+            [
+                "ad991c5be5f320f3",
+                "0496ca6fe812a382"
+            ],
+            [
+                "142443a845a52c5c"
+            ],
+            [
+                "d3bb88f933618eab",
+                "d5de51806c6e03e7"
+            ],
+            [
+                "074e917941c51874"
+            ],
+            [
+                "d6090ce7a2508f56",
+                "3b86f6c3296a794d"
+            ]
+        ]
+    },
+    {
+        "id": "ad991c5be5f320f3",
+        "type": "ui_gauge",
+        "z": "ed9597965cf6460d",
+        "name": "",
+        "group": "736c258b248dab38",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Nível do tanque",
+        "label": "units",
+        "format": "{{value}} m",
+        "min": 0,
+        "max": "1",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 860,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "0496ca6fe812a382",
+        "type": "ui_chart",
+        "z": "ed9597965cf6460d",
+        "name": "",
+        "group": "736c258b248dab38",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "label": "Convergência do PID",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "1",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 880,
+        "y": 460,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "142443a845a52c5c",
+        "type": "ui_gauge",
+        "z": "ed9597965cf6460d",
+        "name": "",
+        "group": "736c258b248dab38",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Válvula",
+        "label": "units",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "1",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 840,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "d3bb88f933618eab",
+        "type": "ui_text",
+        "z": "ed9597965cf6460d",
+        "group": "cfa8755a00cbf742",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Status",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 830,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "074e917941c51874",
+        "type": "ui_chart",
+        "z": "ed9597965cf6460d",
+        "name": "",
+        "group": "cfa8755a00cbf742",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "label": "Resíduo do detector",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "0.3",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 880,
+        "y": 640,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5567f9fd5cfa5bb6",
+        "type": "inject",
+        "z": "ed9597965cf6460d",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 1230,
+        "y": 600,
+        "wires": [
+            [
+                "5f40c4579dec17fe"
+            ]
+        ]
+    },
+    {
+        "id": "5f40c4579dec17fe",
+        "type": "function",
+        "z": "ed9597965cf6460d",
+        "name": "threshold line",
+        "func": "msg.payload = 0.08;\nmsg.topic = \"limite\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1220,
+        "y": 660,
+        "wires": [
+            [
+                "074e917941c51874"
+            ]
+        ]
+    },
+    {
+        "id": "85317eb5dc868fa4",
+        "type": "debug",
+        "z": "ed9597965cf6460d",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 480,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "d5de51806c6e03e7",
+        "type": "debug",
+        "z": "ed9597965cf6460d",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 820,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "d6090ce7a2508f56",
+        "type": "ui_gauge",
+        "z": "ed9597965cf6460d",
+        "name": "",
+        "group": "736c258b248dab38",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Temperatura",
+        "label": "°C",
+        "format": "{{value}} °C",
+        "min": 0,
+        "max": "50",
+        "colors": [
+            "#0000ff",
+            "#ffff00",
+            "#ff0000"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 870,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "3b86f6c3296a794d",
+        "type": "debug",
+        "z": "ed9597965cf6460d",
+        "name": "debug 3",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 700,
+        "y": 880,
+        "wires": []
+    },
+    {
+        "id": "736c258b248dab38",
+        "type": "ui_group",
+        "name": "Processo",
+        "tab": "0bfbad3c8ffd1f43",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "cfa8755a00cbf742",
+        "type": "ui_group",
+        "name": "Segurança",
+        "tab": "0bfbad3c8ffd1f43",
+        "order": 2,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "0bfbad3c8ffd1f43",
+        "type": "ui_tab",
+        "name": "PoC ICS",
+        "icon": "home",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "c8d5cffe44eab73f",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

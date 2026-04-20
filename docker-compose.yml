@@ -1,0 +1,14 @@
+services:
+  node-red:
+    image: nodered/node-red:latest
+    container_name: poc-ics-nodered
+    ports:
+      - "1880:1880"
+    volumes:
+      - ./node-red-data:/data
+    environment:
+      - TZ=America/Manaus
+      - NPM_CONFIG_PREFIX=/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

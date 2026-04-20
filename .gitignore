@@ -1,0 +1,39 @@
+# Build output
+Debug/
+Release/
+build/
+
+# STM32CubeIDE — arquivos de workspace Eclipse
+.settings/
+.cproject
+.project
+*.launch
+
+# CubeMX — backup automático
+Backup/
+
+# Arquivos de objeto e binários intermediários
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+*.lst
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+__MACOSX/
+
+# Python — bridge serial
+__pycache__/
+*.pyc
+*.pyo
+
+# Docker
+node-red-data/
+
+# Logs locais
+*.log
